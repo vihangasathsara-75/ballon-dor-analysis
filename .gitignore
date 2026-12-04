@@ -45,3 +45,7 @@ htmlcov/
 # Downloaded third-party extracts. Do not commit these files.
 # See data/external/README.md and src/download_performance_data.py.
 data/external/*.csv
+
+# Generated figures and processed tables
+figures/
+data/processed/*.csv
