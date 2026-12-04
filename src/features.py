@@ -118,6 +118,24 @@ def add_within_year_ranks(
     return out
 
 
+def add_year_standardised_points(frame: pd.DataFrame) -> pd.DataFrame:
+    """Put voting points on a comparable scale across award years.
+
+    The points scale changed between editions (2024 used a different jury
+    size and scoring), so raw points are not comparable year to year.
+    Adds a within-year z-score of points and points as a share of that
+    year's winner. ``points_share`` from preprocessing is left as is.
+    """
+    out = frame.copy()
+    if "points" not in out.columns:
+        return out
+    grouped = out.groupby("year")["points"]
+    std = grouped.transform("std").replace(0, np.nan)
+    out["points_z_in_year"] = (out["points"] - grouped.transform("mean")) / std
+    out["points_pct_of_winner"] = _safe_divide(out["points"], grouped.transform("max"))
+    return out
+
+
 def build_feature_table(dataset: pd.DataFrame | None = None, **build_kwargs) -> pd.DataFrame:
     """Return the analysis table with all engineered features.
 
@@ -129,6 +147,7 @@ def build_feature_table(dataset: pd.DataFrame | None = None, **build_kwargs) -> 
     out = add_output_features(out)
     out = add_team_success_features(out)
     out = add_within_year_ranks(out)
+    out = add_year_standardised_points(out)
     return out
 
 
