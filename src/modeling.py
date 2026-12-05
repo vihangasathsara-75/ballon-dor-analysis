@@ -133,6 +133,51 @@ def out_of_fold_predictions(
     return out.sort_values(["year", "rank"])
 
 
+def fold_feature_importances(
+    frame: pd.DataFrame,
+    features: list[str] | None = None,
+    target: str = DEFAULT_TARGET,
+) -> pd.DataFrame:
+    """Average ridge coefficients and random-forest importances across LOYO folds.
+
+    Importances come from the same leave-one-year-out splits used in
+    ``evaluate_leave_one_year_out``, not from a single fit on all rows.
+    Ridge coefficients are on the standardised feature scale, so their sizes
+    are comparable. They can still flip sign when features are highly
+    correlated (totals and per-90 rates move together).
+    """
+    X, y, groups = prepare_xy(frame, features, target)
+    ridge_rows, forest_rows = [], []
+
+    for train_idx, test_idx in LeaveOneGroupOut().split(X, y, groups):
+        year = int(groups.iloc[test_idx].iloc[0])
+        models = make_models()
+
+        ridge = models["Ridge regression"]
+        ridge.fit(X.iloc[train_idx], y.iloc[train_idx])
+        ridge_rows.append(pd.Series(
+            ridge.named_steps["ridge"].coef_, index=X.columns, name=year,
+        ))
+
+        forest = models["Random forest"]
+        forest.fit(X.iloc[train_idx], y.iloc[train_idx])
+        forest_rows.append(pd.Series(
+            forest.named_steps["randomforestregressor"].feature_importances_,
+            index=X.columns,
+            name=year,
+        ))
+
+    ridge = pd.concat(ridge_rows, axis=1)
+    forest = pd.concat(forest_rows, axis=1)
+    out = pd.DataFrame({
+        "ridge_coef_mean": ridge.mean(axis=1),
+        "ridge_coef_std": ridge.std(axis=1),
+        "rf_importance_mean": forest.mean(axis=1),
+        "rf_importance_std": forest.std(axis=1),
+    })
+    return out.sort_values("rf_importance_mean", ascending=False)
+
+
 def main() -> None:
     from src.features import add_year_standardised_points, build_feature_table
 
