@@ -34,3 +34,103 @@ What measurable individual and team-performance factors are associated with Ball
 ## Project Status
 
 In progress.
+
+## Setup
+
+From the repository root, create a virtual environment and install the packages in `requirements.txt`:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+On Windows, activate with `.venv\Scripts\activate`.
+
+## Usage
+
+Run all commands from the repository root.
+
+The analysis notebook is `notebooks/01_ballon_dor_analysis.ipynb`. It loads the voting table, downloads the performance extract if needed, and runs the exploratory analysis and starter models:
+
+```bash
+jupyter notebook notebooks/01_ballon_dor_analysis.ipynb
+```
+
+To reprint the leave-one-year-out model scores from the command line:
+
+```bash
+python -m src.modeling
+```
+
+Useful supporting commands:
+
+```bash
+# Download the compiled performance extract (also happens automatically on first load)
+python src/download_performance_data.py
+
+# Rebuild or check the voting table
+python src/collect_voting_data.py
+python src/validate_voting_data.py
+```
+
+The labelled SYNTHETIC sample in `data/sample/` is for pipeline tests only. Do not present it as real statistics. Point the loader at it with `--performance-path` or `PERFORMANCE_PATH` if you need that test path.
+
+## Data sources
+
+More detail, including validation notes, lives in [`data/README.md`](data/README.md).
+
+- **Voting points and ranks.** France Football is the organiser and the source of record. The tables in `data/raw/ballon_dor_voting.csv` are a structured copy collected from the English Wikipedia year pages, which cite France Football. Wikipedia text is licensed under [CC BY-SA](https://en.wikipedia.org/wiki/Wikipedia:Text_of_the_Creative_Commons_Attribution-ShareAlike_4.0_International_License). The 2020 Ballon d'Or was not awarded and is omitted.
+- **Season performance.** The default analysis uses a compiled extract of top-15 player-season statistics from [kxnoun/ballondor-predictor](https://github.com/kxnoun/ballondor-predictor) (`data/final_combined_stats.csv`). That repository states no license and does not name its original statistics source. The file is downloaded at runtime into `data/external/` and is not committed.
+
+The merged analysis set is the top 15 finishers in each award year from 2016 to 2019 and 2021 to 2024: 120 rows, all real (`is_synthetic` is False).
+
+## Results
+
+Starter models predict `points_z_in_year` (voting points standardised within each award year, so the 2024 points scale does not dominate the error). Inputs are season performance only; vote-derived columns are left out. Evaluation is leave-one-year-out on the 120-row set.
+
+Pooled out-of-fold scores:
+
+| Model            | MAE  | R²    |
+| ---------------- | ---- | ----- |
+| Mean baseline    | 0.733 | 0.000 |
+| Ridge regression | 0.689 | 0.125 |
+| Random forest    | 0.702 | 0.055 |
+
+Attacking volume is the clearest signal: `shots_per_90` and `goal_contributions` lead both models (leave-one-year-out mean ridge coefficients 0.34 and 0.27; random-forest importances 0.20 and 0.18). Ridge placed the actual winner first in 4 of 8 held-out years and in the top 3 in 5 of 8; the forest did so in 2 and 4 of 8. Errors were largest when 2024 was held out (forest MAE 0.868, worse than the baseline 0.746).
+
+Season stats alone therefore explain only a small share of the vote. Typical misses are midfielders and defenders who finish at the top, and high-scoring forwards the models overrate. The sample is small (eight years), the award is a journalists' vote, and trophies and international tournaments are not in the table. Treat these scores as rough. The notebook contains the full interpretation and limitations.
+
+## Next steps
+
+Useful follow-ups are to add trophy and major-tournament indicators, try a smaller feature set that drops redundant totals and rates, and sit a top-3 or winner classifier alongside the z-score regression. If a reliable shortlist or full voting-share file becomes available, the analysis should move beyond the top 15.
+
+## Repository layout
+
+```
+├── README.md
+├── LICENSE
+├── requirements.txt
+├── data/
+│   ├── README.md
+│   ├── raw/                 # voting table and podium reference
+│   ├── sample/              # SYNTHETIC performance sample (tests only)
+│   ├── external/            # downloaded extract (gitignored)
+│   └── processed/           # generated tables (gitignored)
+├── notebooks/
+│   └── 01_ballon_dor_analysis.ipynb
+└── src/                     # collection, loading, features, and models
+```
+
+## License
+
+The code and documentation in this repository are released under the MIT License. See [LICENSE](LICENSE).
+
+That license does not cover the third-party data:
+
+- Voting tables collected from Wikipedia should be treated as a CC BY-SA reuse of that structured copy. France Football remains the source of record for the results.
+- The player-performance extract comes from [kxnoun/ballondor-predictor](https://github.com/kxnoun/ballondor-predictor), which states no license. It is downloaded at runtime and is not committed here.
+
+## Author
+
+Vihanga Sathsara — [vihangasathsara-75](https://github.com/vihangasathsara-75)
