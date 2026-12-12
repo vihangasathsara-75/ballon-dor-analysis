@@ -104,3 +104,42 @@ The labelled SYNTHETIC sample is **no longer the default**. It is kept only so t
 Voting ranks and points originate with France Football. The structured tables in this repository were collected from Wikipedia and should be treated as a CC BY-SA reuse of that structured copy, with links back to the Wikipedia year pages and, where checked, to the official announcements used for validation.
 
 The player-performance extract is downloaded from [kxnoun/ballondor-predictor](https://github.com/kxnoun/ballondor-predictor), which states no license. It is not committed in this repository.
+
+## Trophies for the robustness check
+
+`raw/trophies.csv` has one row per outfield top-15 player-season that is used in notebook section 12 (246 rows). It records which team trophies that player won in the award window, as 0/1 flags, plus a weighted `trophy_score`.
+
+Columns: `league_title`, `domestic_cup`, `ucl_title`, `ucl_final` (reached the final, winners included), `europa_league`, `uefa_super_cup`, `club_world_cup`, `world_cup`, `continental_title` (Euros, Copa América or AFCON), `nations_league`, `international_title` (any of World Cup / continental), `treble`, `trophy_score`. `clubs` is the club (or clubs) the player played for in that league season, and `international_tournament` names the tournament when there is one.
+
+**Award window.** Award year Y uses the club season (Y-1)–Y, the same as the league stats. International tournaments are counted in the award year whose voting happened after them:
+
+- World Cup 2022 (December 2022) counts for the **2023** award, because the 2022 award was decided before it.
+- Euro 2020 (played in 2021) and Copa América 2021 count for the **2021** award.
+- AFCON 2021 (played January–February 2022) counts for the **2022** award.
+- World Cup 2026 counts for the **2026** award.
+- UEFA Super Cup and Club World Cup are counted for the award year of the season they belong to (for example the August 2025 Super Cup and the summer 2025 Club World Cup count for 2026 and 2025).
+
+**Sources (Wikipedia).** Club titles and finals come from the "List of ..." pages: European Cup and Champions League finals, the champions lists for England, Spain, Italy, Germany, France and Portugal, the FA Cup, Copa del Rey, Coppa Italia, DFB-Pokal, Coupe de France and Taça de Portugal finals, Europa League finals, UEFA Super Cup matches and FIFA Club World Cup finals. International winners come from the lists of World Cup, European Championship, Copa América and Africa Cup of Nations finals, and the Nations League finals list. Squad membership was checked on the Wikipedia squads pages of each tournament (for example `2010 FIFA World Cup squads`, `UEFA Euro 2024 squads`, `2021 Copa América squads`, `2025 UEFA Nations League Finals squads`). The 2022 Finalissima was won by Argentina, but no Argentine player is in the 2022 top 15 used here, so it changes nothing. The 2026 Finalissima was cancelled.
+
+**trophy_score weights.** The tiers are **our own choice**, not something from the data:
+
+| Trophy | Weight |
+| --- | --- |
+| World Cup win | 5 |
+| Treble (league + Champions League + domestic cup in the same season) | 5 in total, replacing the three separate parts (2 + 3 + 1 = 6) |
+| Champions League | 3 |
+| Euros / Copa América / AFCON | 3 |
+| Top-flight league title | 2 |
+| Minor trophies: Europa League, Nations League, domestic cup, UEFA Super Cup, Club World Cup | 1 each |
+
+Choices I made that are worth knowing:
+
+- Each minor trophy counts 1, so two minor trophies give 2.
+- A treble replaces league, Champions League and domestic cup only. Other trophies in the same season (Super Cup, Club World Cup) are still added.
+- Reaching the Champions League final without winning it is recorded in `ucl_final` but gets no points.
+- Sporting CP's Portuguese league title (Gyökeres, 2025) is counted as a top-flight league title (2), although Portugal is not one of the five big leagues.
+- Finalissima, domestic Super Cups and the Conference League are not counted. No player in this table won them, except the 2022 Finalissima case above.
+- League and cup titles are credited if the player played for the winning club at some point in that league season. For a mid-season move this can be generous: Kvaratskhelia (Napoli then PSG, 2025) gets the Serie A title that Napoli won, and also PSG's trophies.
+- Suárez (2011) is recorded with Liverpool only, so Ajax's 2010-11 Dutch title is not counted for him.
+
+Every row could be checked, so there are no NaN values in this file. Players with no league stats are not in it, because they are not used in section 12 either.
