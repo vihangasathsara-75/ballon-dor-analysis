@@ -14,6 +14,7 @@ The 2020 Ballon d'Or was **not awarded** because of the COVID-19 pandemic, so th
 
 - `ballon_dor_voting.csv` — men's Ballon d'Or nominees for 2016–2019 and 2021–2024 (30 players per year). Columns include `year`, `rank`, `player`, `nationality`, `club`, `points`, `position` (when the Wikipedia table provides it), `source_url`, and `source`. Rebuild it with `python src/collect_voting_data.py`.
 - `ballon_dor_voting_extended.csv` — extra award years used only for the robustness check (notebook section 12): 2008, 2009, 2025 and 2026 (France Football points, 30 players each) and 2010–2015 (FIFA Ballon d'Or, top 23 listed). Build it with `python src/collect_voting_data.py --extended`. The main 2016–2024 file above is not touched.
+- `fbref_player_ids.csv` — FBref player id for every top-15 finisher (looked up through Wikidata). It is used to match stats rows by id instead of name, so same-name players are not mixed up.
 - `podium_reference.csv` — top-three point totals that were actually read from official France Football or Ballon d'Or pages, plus a `status` of `verified` or `unverified`. If an official page could not be reached or did not publish points, the reference value is left blank. No official figure is invented.
 
 ## Extended years (2008–2015, 2025, 2026)
@@ -26,6 +27,26 @@ The extended file has a `voting_system` column because the vote is not the same 
 Percentages and points can't be compared directly, so the robustness check only compares players **within the same year** (a within-year z-score of whichever score the year has). 2008 and 2009 come from the same Wikipedia table layout as the main years. The 2010–2015 pages split the ranking into a podium table and a table for ranks 4–23, which is why `parse_fifa_ranking` exists.
 
 As with the main file, Wikipedia is only a structured copy. These extra years have **not** been checked against France Football or FIFA pages.
+
+## League-only stats for the robustness check
+
+`src/build_league_stats.py` builds `data/external/league_stats_2008_2026.csv` (gitignored, like the other third-party data) with one row per top-15 finisher in every award year (2008–2026, no 2020). It is **league only**, not all competitions, because FBref's domestic-league tables are the only source with the same definition in every year.
+
+| Years | Source | Notes |
+|---|---|---|
+| 2010–2025 | [worldfootballR_data](https://github.com/JaseZiv/worldfootballR_data) release `fb_big5_advanced_season_stats` (FBref Big-5 leagues) | matched on the FBref player id in `raw/fbref_player_ids.csv`; a mid-season move inside the Big-5 is summed |
+| 2026 | Kaggle `hubertsidorowicz/football-players-stats-2025-2026` (FBref Big-5, full season) | matched on name and club. The worldfootballR "2026" season is ignored: that release is from Sep 2025 so it only has a few matches |
+| 2025, outside the Big-5 | Kaggle `siddhrajthakor/ballon-dor-2025-nominees-players-standard-stats` | only Gyökeres (Sporting); no shots |
+| 2008–2009 | optional, `src/fetch_fbref_2008_2009.py` (soccerdata reading FBref) | 2007-08 and 2008-09 league seasons |
+
+Things to know:
+
+- **Season = the league season that ends in the award year**, the same convention as the main extract (award year 2016 = 2015-16).
+- **Gaps are left as NaN**, with a `coverage` column saying where each row came from (`big5_league`, `kaggle_fbref_big5_league`, `kaggle_fbref_league`, `soccerdata_fbref_league` or `not_in_big5_files`). Players who played outside the covered leagues that season (Neymar at Santos, Messi at Inter Miami, Ajax players, ...) have no stats. Nothing is estimated.
+- **Shots are NaN before 2016** because FBref did not record them before 2015-16. Shots on target are available much earlier.
+- **Both Vitinhas exist in the source.** The ids file uses the Paris Saint-Germain player (FBref id `3b029691`), not the Genoa one.
+- There is no win rate here. League results by player are not in these files and I did not scrape them.
+- FBref data is Opta-based; check FBref's terms before redistributing it. That is why the table is built locally and not committed.
 
 ## Validation
 

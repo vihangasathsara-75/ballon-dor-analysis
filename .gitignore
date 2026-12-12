@@ -49,3 +49,7 @@ data/external/*.csv
 # Generated figures and processed tables
 figures/
 data/processed/*.csv
+
+# Cached downloads used by src/build_league_stats.py
+data/external/kaggle/
+data/external/worldfootballR/
