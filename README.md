@@ -101,6 +101,22 @@ Attacking volume is the clearest signal: `shots_per_90` and `goal_contributions`
 
 Season stats alone therefore explain only a small share of the vote. Typical misses are midfielders and defenders who finish at the top, and high-scoring forwards the models overrate. The sample is small (eight years), the award is a journalists' vote, and trophies and international tournaments are not in the table. Treat these scores as rough. The notebook contains the full interpretation and limitations, and section 11 summarises the conclusions.
 
+## Robustness check over 2008–2026
+
+The results above only cover 2016–2024. To see whether they depend on those years, notebook section 12 repeats the leave-one-year-out comparison on 18 award years (2008–2026, no 2020; 246 outfield player-seasons) using **league-only** FBref numbers, which are defined the same way in every year: goals, assists, goal contributions, shots on target per 90 and minutes. Shots and win rate are left out because they are not available for every year. The main 2016–2024 model above is unchanged.
+
+| Data (league-only features) | Ridge R² | Random forest R² | Mean baseline MAE | Ridge MAE |
+| --- | --- | --- | --- | --- |
+| All years 2008–2026 | 0.161 | 0.129 | 0.765 | 0.702 |
+| 2008–2015 only | 0.362 | 0.467 | 0.735 | 0.606 |
+| 2016–2024 only | 0.029 | 0.002 | 0.778 | 0.738 |
+
+- Attacking output is weakly linked to the vote in every period, and weakest in 2016–2024. It is stronger in 2008–2015, but those are only 8 years and a different voting system (FIFA, vote percentages).
+- Over the 18 years where the winner has league stats, ridge ranks the real winner first in 8 (44%) and in the top 3 in 13 (72%); the forest manages 5 and 12. A no-model rule (most goals plus assists) gets 8 and 14.
+- Midfielders get slightly more of the vote than their numbers predict (+0.09 on the z-score scale, standard error 0.09), but that is within noise, so the "midfielders are under-rewarded" idea is only weakly supported.
+
+The extra years, how the league table is built, the voting-system differences and every gap are described in [`data/README.md`](data/README.md). To rebuild: `python src/collect_voting_data.py --extended`, then `python src/build_league_stats.py` (the optional 2008–2009 league seasons need `pip install soccerdata` and `python src/fetch_fbref_2008_2009.py`). The project is tested on Python 3.13.5 (see `.python-version`).
+
 ## Next steps
 
 Useful follow-ups are to add trophy and major-tournament indicators, try a smaller feature set that drops redundant totals and rates, and sit a top-3 or winner classifier alongside the z-score regression. If a reliable shortlist or full voting-share file becomes available, the analysis should move beyond the top 15.
