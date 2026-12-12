@@ -11,7 +11,17 @@ from pathlib import Path
 
 import matplotlib
 
-matplotlib.use("Agg")
+# Use the non-interactive Agg backend for scripts, but leave a notebook's inline
+# backend alone, otherwise later plt.show() calls draw nothing in the notebook.
+try:
+    from IPython import get_ipython
+
+    _shell = get_ipython()
+except ImportError:
+    _shell = None
+if _shell is None or _shell.__class__.__name__ != "ZMQInteractiveShell":
+    matplotlib.use("Agg")
+
 import matplotlib.pyplot as plt  # noqa: E402
 import pandas as pd  # noqa: E402
 import seaborn as sns  # noqa: E402

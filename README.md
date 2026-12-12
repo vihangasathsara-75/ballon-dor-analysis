@@ -33,7 +33,7 @@ What measurable individual and team-performance factors are associated with Ball
 
 ## Project Status
 
-In progress.
+Complete. The notebook has been run with its outputs saved, and section 11 records the conclusions.
 
 ## Setup
 
@@ -99,7 +99,7 @@ Pooled out-of-fold scores:
 
 Attacking volume is the clearest signal: `shots_per_90` and `goal_contributions` lead both models (leave-one-year-out mean ridge coefficients 0.34 and 0.27; random-forest importances 0.20 and 0.18). Ridge placed the actual winner first in 4 of 8 held-out years and in the top 3 in 5 of 8; the forest did so in 2 and 4 of 8. Errors were largest when 2024 was held out (forest MAE 0.868, worse than the baseline 0.746).
 
-Season stats alone therefore explain only a small share of the vote. Typical misses are midfielders and defenders who finish at the top, and high-scoring forwards the models overrate. The sample is small (eight years), the award is a journalists' vote, and trophies and international tournaments are not in the table. Treat these scores as rough. The notebook contains the full interpretation and limitations.
+Season stats alone therefore explain only a small share of the vote. Typical misses are midfielders and defenders who finish at the top, and high-scoring forwards the models overrate. The sample is small (eight years), the award is a journalists' vote, and trophies and international tournaments are not in the table. Treat these scores as rough. The notebook contains the full interpretation and limitations, and section 11 summarises the conclusions.
 
 ## Next steps
 
