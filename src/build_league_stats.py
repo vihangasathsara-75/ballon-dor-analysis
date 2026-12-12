@@ -101,6 +101,7 @@ def normalise_name_source(frame: pd.DataFrame, minutes: str, matches: str, shots
         "shots": frame[shots] if shots else pd.NA,
         "shots_on_target": frame[sot] if sot else pd.NA,
         "pos": frame["Pos"], "league": frame[comp] if comp else "",
+        "born": pd.to_numeric(frame["Born"], errors="coerce"),
         "league_clubs": frame["Squad"],
     })
     return out
@@ -124,7 +125,7 @@ def load_top15() -> pd.DataFrame:
     extra = pd.read_csv(REPO_ROOT / "data" / "raw" / "ballon_dor_voting_extended.csv")
     both = pd.concat([main, extra], ignore_index=True)
     top = both[both["rank"] <= TOP_N].copy()
-    ids = pd.read_csv(IDS_PATH)[["player", "fbref_id"]]
+    ids = pd.read_csv(IDS_PATH)[["player", "fbref_id", "born_year"]]
     top = top.merge(ids, on="player", how="left")
     if top["fbref_id"].isna().any():
         missing = top.loc[top["fbref_id"].isna(), "player"].unique()
@@ -149,9 +150,17 @@ def summarise_big5(rows: pd.DataFrame) -> pd.Series:
     })
 
 
-def lookup_by_name(frame: pd.DataFrame, player: str, club: str | None) -> pd.Series | None:
-    """Find a player in a name-keyed source. Duplicate names are narrowed by club."""
+def lookup_by_name(
+    frame: pd.DataFrame, player: str, club: str | None, born_year: float | None = None
+) -> pd.Series | None:
+    """Find a player in a name-keyed source.
+
+    Same-name players are told apart by birth year first (when the source has it)
+    and then by club. If it is still ambiguous the result is empty, not a guess.
+    """
     rows = frame[frame["key"] == fold_key(NAME_ALIASES.get(player, player))]
+    if born_year is not None and pd.notna(born_year) and rows["born"].notna().any():
+        rows = rows[(rows["born"] - born_year).abs() <= 1]
     if len(rows) > 1 and club:
         club_key = fold_key(str(club).split(" / ")[-1])
         narrowed = rows[rows["squad_key"] == club_key]
@@ -184,7 +193,7 @@ def build() -> pd.DataFrame:
         sd = pd.read_csv(SOCCERDATA_PATH)
         sd = sd.rename(columns={"player": "Player", "team": "Squad"})
         by_name["soccerdata"] = normalise_name_source(
-            sd.assign(Pos=sd["pos"]), "Playing Time_Min", "Playing Time_MP",
+            sd.assign(Pos=sd["pos"], Born=sd["born"], Gls=sd["Performance_Gls"], Ast=sd["Performance_Ast"]), "Playing Time_Min", "Playing Time_MP",
             "Standard_Sh", "Standard_SoT", "league")
         by_name["soccerdata"]["season"] = sd["season"].values
     kaggle_2026 = download_kaggle(*KAGGLE_2026)
@@ -201,13 +210,13 @@ def build() -> pd.DataFrame:
         elif row.year in (2008, 2009) and "soccerdata" in by_name:
             frame = by_name["soccerdata"]
             frame = frame[frame["season"] == {2008: 708, 2009: 809}[row.year]]
-            stats = lookup_by_name(frame, row.player, None)
+            stats = lookup_by_name(frame, row.player, None, row.born_year)
             coverage = "soccerdata_fbref_league" if stats is not None else coverage
         elif row.year == 2026:
-            stats = lookup_by_name(by_name["kaggle_2026"], row.player, row.club)
+            stats = lookup_by_name(by_name["kaggle_2026"], row.player, row.club, row.born_year)
             coverage = "kaggle_fbref_big5_league" if stats is not None else coverage
         elif row.year == 2025:
-            stats = lookup_by_name(by_name["kaggle_2025"], row.player, row.club)
+            stats = lookup_by_name(by_name["kaggle_2025"], row.player, row.club, row.born_year)
             coverage = "kaggle_fbref_league" if stats is not None else coverage
         record = {
             "year": row.year, "rank": row.rank, "player": row.player,

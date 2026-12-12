@@ -1,119 +1,119 @@
-player,fbref_id,note
-Achraf Hakimi,e42d61c7,
-Ademola Lookman,7c104bb7,
-Alexis Sánchez,2c0f8e9e,
-Alisson,99139fa4,
-Andrea Pirlo,71c5f16f,
-Andrey Arshavin,8fd1ea1f,
-Andrés Iniesta,cfd65a29,
-Antoine Griezmann,df69b544,
-Arjen Robben,09586899,
-Arturo Vidal,67cdbc0e,
-Bastian Schweinsteiger,ccc22fea,
-Bernardo Silva,3eb22ec9,
-Carles Puyol,7c0bda9b,
-Cesc Fàbregas,33508c78,
-Cole Palmer,dc7f8a28,
-Cristiano Ronaldo,dea698d9,
-Dani Carvajal,4958bfb2,
-Dani Olmo,ae44e8e2,
-David Villa,ade08a67,
-Declan Rice,1c7012b8,
-Didier Drogba,945dea33,
-Diego Costa,a190d597,
-Diego Forlán,d87d0dfc,
-Désiré Doué,9e7483ff,
-Eden Hazard,a39bb753,
-Edin Džeko,3bb7f478,
-Edinson Cavani,527f063d,
-Emiliano Martínez,7956236f,Aston Villa goalkeeper born 1992
-Emmanuel Adebayor,936d9e3e,
-Erling Haaland,1f44ac21,
-Fabinho,7f3b388c,Liverpool midfielder born 1993
-Fabián Ruiz,c0c7ff58,
-Fernando Torres,bdf7b97d,
-Florian Wirtz,e7fcf289,
-Franck Ribéry,f61c7c4e,
-Frank Lampard,268df6b1,
-Frenkie de Jong,1bacc518,
-Gareth Bale,a58bb1e1,
-Gianluigi Buffon,e40d028b,
-Gianluigi Donnarumma,08f5afaa,
-Giorgio Chiellini,e85fb9b8,
-Harry Kane,21a66f6a,
-Iker Casillas,1ddbb0da,
-Isco,a0b4bb3e,
-James Rodríguez,715bf047,
-Jamie Vardy,45963054,
-Javier Mascherano,5070881b,
-Jorginho,45db685d,
-Jude Bellingham,57d88cf9,
-Julián Álvarez,15ab5a2b,
-Kaká,b2d6ea70,
-Karim Benzema,70d74ece,
-Kevin De Bruyne,e46012d4,
-Khvicha Kvaratskhelia,dea88efd,
-Kylian Mbappé,42fd9c7f,
-Lamine Yamal,82ec26c1,
-Lautaro Martínez,f7036e1c,
-Leonardo Bonucci,52ec54d0,
-Lionel Messi,d70ce98e,
-Luis Suárez,a6154613,Uruguayan striker born 1987
-Luka Modrić,6025fab1,
-Manuel Neuer,8778c910,
-Marcos Senna,ad6cbdbe,
-Mario Götze,9efa1d25,
-Matthijs de Ligt,d6e53a3a,
-Mesut Özil,16380240,
-Michael Olise,c4486bac,
-Mohamed Salah,e342ad68,
-N'Golo Kanté,b9fbae28,
-Neymar,69384e5d,
-Nico Williams,afdc14d7,
-Nuno Mendes,f20e4cc9,
-Ousmane Dembélé,b19db005,
-Pau Cubarsí,cc7888f3,
-Paul Pogba,867239d3,
-Paulo Dybala,e0921a4f,
-Pedri,0d9b2d31,
-Pepe,c906ce0f,
-Phil Foden,ed1e53f3,
-Philipp Lahm,de491a33,
-Pierre-Emerick Aubameyang,d5dd5f1f,
-Radamel Falcao,66116290,
-Rafael Leão,20730eae,
-Raheem Sterling,b400bde0,
-Raphaël Varane,9f8e9423,
-Raphinha,3423f250,
-Riyad Mahrez,892d5bb1,
-Robert Lewandowski,8d78e732,
-Robin van Persie,3fcab3a8,
-Rodri,6434f10d,Manchester City midfielder born 1996
-Romelu Lukaku,5eae500a,
-Rui Patrício,79b0d6a0,
-Ryan Giggs,561de8d0,
-Sadio Mané,c691bfe2,
-Samuel Eto'o,06420c93,
-Sergio Agüero,4d034881,
-Sergio Ramos,08511d65,
-Son Heung-min,92e7e919,
-Steven Gerrard,caeb5442,
-Sébastien Haller,ba115a40,
-Thibaut Courtois,1840e36d,
-Thierry Henry,c0c5ee74,
-Thomas Müller,3c6089ab,
-Toni Kroos,6ce1f46f,
-Victor Osimhen,8c90fd7a,
-Viktor Gyökeres,4d5a9185,
-Vinícius Júnior,7111d552,
-Virgil van Dijk,e06683ca,
-Vitinha,3b029691,"Paris Saint-Germain midfielder, born 2000 (not the Genoa or Romanian Vitinha)"
-Wayne Rooney,f07be45a,
-Wesley Sneijder,ad625c12,
-Xabi Alonso,dc001a06,
-Xavi,c1b4188c,Xavi Hernández
-Yassine Bounou,f6798fc3,
-Yaya Touré,c204f844,
-Zlatan Ibrahimović,4cde5509,
-Ángel Di María,19cda00b,
-İlkay Gündoğan,819b3158,
+player,fbref_id,note,born_year
+Achraf Hakimi,e42d61c7,,1998
+Ademola Lookman,7c104bb7,,1997
+Alexis Sánchez,2c0f8e9e,,1988
+Alisson,99139fa4,,1993
+Andrea Pirlo,71c5f16f,,1979
+Andrey Arshavin,8fd1ea1f,,1981
+Andrés Iniesta,cfd65a29,,1984
+Antoine Griezmann,df69b544,,1991
+Arjen Robben,09586899,,1984
+Arturo Vidal,67cdbc0e,,1987
+Bastian Schweinsteiger,ccc22fea,,1984
+Bernardo Silva,3eb22ec9,,1994
+Carles Puyol,7c0bda9b,,1978
+Cesc Fàbregas,33508c78,,1987
+Cole Palmer,dc7f8a28,,2002
+Cristiano Ronaldo,dea698d9,,1985
+Dani Carvajal,4958bfb2,,1992
+Dani Olmo,ae44e8e2,,1998
+David Villa,ade08a67,,1981
+Declan Rice,1c7012b8,,1999
+Didier Drogba,945dea33,,1978
+Diego Costa,a190d597,,1988
+Diego Forlán,d87d0dfc,,1979
+Désiré Doué,9e7483ff,,2005
+Eden Hazard,a39bb753,,1991
+Edin Džeko,3bb7f478,,1986
+Edinson Cavani,527f063d,,1987
+Emiliano Martínez,7956236f,Aston Villa goalkeeper born 1992,1992
+Emmanuel Adebayor,936d9e3e,,1984
+Erling Haaland,1f44ac21,,2000
+Fabinho,7f3b388c,Liverpool midfielder born 1993,1993
+Fabián Ruiz,c0c7ff58,,1996
+Fernando Torres,bdf7b97d,,1984
+Florian Wirtz,e7fcf289,,2003
+Franck Ribéry,f61c7c4e,,1983
+Frank Lampard,268df6b1,,1978
+Frenkie de Jong,1bacc518,,1997
+Gareth Bale,a58bb1e1,,1989
+Gianluigi Buffon,e40d028b,,1978
+Gianluigi Donnarumma,08f5afaa,,1999
+Giorgio Chiellini,e85fb9b8,,1984
+Harry Kane,21a66f6a,,1993
+Iker Casillas,1ddbb0da,,1981
+Isco,a0b4bb3e,,1992
+James Rodríguez,715bf047,,1991
+Jamie Vardy,45963054,,1987
+Javier Mascherano,5070881b,,1984
+Jorginho,45db685d,,1991
+Jude Bellingham,57d88cf9,,2003
+Julián Álvarez,15ab5a2b,,2000
+Kaká,b2d6ea70,,1982
+Karim Benzema,70d74ece,,1987
+Kevin De Bruyne,e46012d4,,1991
+Khvicha Kvaratskhelia,dea88efd,,2001
+Kylian Mbappé,42fd9c7f,,1998
+Lamine Yamal,82ec26c1,,2007
+Lautaro Martínez,f7036e1c,,1997
+Leonardo Bonucci,52ec54d0,,1987
+Lionel Messi,d70ce98e,,1987
+Luis Suárez,a6154613,Uruguayan striker born 1987,1987
+Luka Modrić,6025fab1,,1985
+Manuel Neuer,8778c910,,1986
+Marcos Senna,ad6cbdbe,,1976
+Mario Götze,9efa1d25,,1992
+Matthijs de Ligt,d6e53a3a,,1999
+Mesut Özil,16380240,,1988
+Michael Olise,c4486bac,,2001
+Mohamed Salah,e342ad68,,1992
+N'Golo Kanté,b9fbae28,,1991
+Neymar,69384e5d,,1992
+Nico Williams,afdc14d7,,2002
+Nuno Mendes,f20e4cc9,,2002
+Ousmane Dembélé,b19db005,,1997
+Pau Cubarsí,cc7888f3,,2007
+Paul Pogba,867239d3,,1993
+Paulo Dybala,e0921a4f,,1993
+Pedri,0d9b2d31,,2002
+Pepe,c906ce0f,,1984
+Phil Foden,ed1e53f3,,2000
+Philipp Lahm,de491a33,,1983
+Pierre-Emerick Aubameyang,d5dd5f1f,,1989
+Radamel Falcao,66116290,,1986
+Rafael Leão,20730eae,,1999
+Raheem Sterling,b400bde0,,1994
+Raphaël Varane,9f8e9423,,1993
+Raphinha,3423f250,,1996
+Riyad Mahrez,892d5bb1,,1991
+Robert Lewandowski,8d78e732,,1988
+Robin van Persie,3fcab3a8,,1983
+Rodri,6434f10d,Manchester City midfielder born 1996,1996
+Romelu Lukaku,5eae500a,,1993
+Rui Patrício,79b0d6a0,,1988
+Ryan Giggs,561de8d0,,1973
+Sadio Mané,c691bfe2,,1992
+Samuel Eto'o,06420c93,,1981
+Sergio Agüero,4d034881,,1988
+Sergio Ramos,08511d65,,1986
+Son Heung-min,92e7e919,,1992
+Steven Gerrard,caeb5442,,1980
+Sébastien Haller,ba115a40,,1994
+Thibaut Courtois,1840e36d,,1992
+Thierry Henry,c0c5ee74,,1977
+Thomas Müller,3c6089ab,,1989
+Toni Kroos,6ce1f46f,,1990
+Victor Osimhen,8c90fd7a,,1998
+Viktor Gyökeres,4d5a9185,,1998
+Vinícius Júnior,7111d552,,2000
+Virgil van Dijk,e06683ca,,1991
+Vitinha,3b029691,"Paris Saint-Germain midfielder, born 2000 (not the Genoa or Romanian Vitinha)",2000
+Wayne Rooney,f07be45a,,1985
+Wesley Sneijder,ad625c12,,1984
+Xabi Alonso,dc001a06,,1981
+Xavi,c1b4188c,Xavi Hernández,1980
+Yassine Bounou,f6798fc3,,1991
+Yaya Touré,c204f844,,1983
+Zlatan Ibrahimović,4cde5509,,1981
+Ángel Di María,19cda00b,,1988
+İlkay Gündoğan,819b3158,,1990
