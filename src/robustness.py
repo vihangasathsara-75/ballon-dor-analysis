@@ -21,6 +21,7 @@ from .modeling import evaluate_leave_one_year_out, make_models, out_of_fold_pred
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 LEAGUE_STATS_PATH = REPO_ROOT / "data" / "external" / "league_stats_2008_2026.csv"
+TROPHIES_PATH = REPO_ROOT / "data" / "raw" / "trophies.csv"
 
 # Shots are left out on purpose: FBref only has them from 2015-16.
 ROBUST_FEATURES = [
@@ -34,6 +35,22 @@ ROBUST_FEATURES = [
     "minutes",
 ]
 TARGET = "score_z_in_year"
+
+# Trophy columns from data/raw/trophies.csv (see data/README.md).
+# "Separate flags" lets the model learn its own weights; trophy_score uses our own tier weights.
+TROPHY_FLAGS = [
+    "league_title",
+    "domestic_cup",
+    "ucl_title",
+    "europa_league",
+    "uefa_super_cup",
+    "club_world_cup",
+    "world_cup",
+    "continental_title",
+    "nations_league",
+    "treble",
+]
+TROPHY_SCORE = ["trophy_score"]
 
 
 def load_league_table(path: Path = LEAGUE_STATS_PATH) -> pd.DataFrame:
@@ -135,3 +152,43 @@ def residuals_by_position(frame: pd.DataFrame, model_name: str = "Ridge regressi
 def run_summary(frame: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Leave-one-year-out scores for the three starter models on this frame."""
     return evaluate_leave_one_year_out(frame, features=ROBUST_FEATURES, target=TARGET, models=make_models())
+
+
+def add_trophies(frame: pd.DataFrame, path: Path = TROPHIES_PATH) -> pd.DataFrame:
+    """Join the trophy flags onto the robustness frame by year and player."""
+    trophies = pd.read_csv(path)
+    cols = ["year", "player", "ucl_final"] + TROPHY_FLAGS + TROPHY_SCORE
+    out = frame.merge(trophies[cols], on=["year", "player"], how="left")
+    missing = out[TROPHY_FLAGS + TROPHY_SCORE].isna().any(axis=1).sum()
+    if missing:
+        print(f"{missing} rows have no trophy record")
+    return out
+
+
+def compare_feature_sets(
+    frame: pd.DataFrame,
+    feature_sets: dict[str, list[str]],
+    model_name: str = "Ridge regression",
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Leave-one-year-out comparison of several feature sets with one model.
+
+    Returns (summary, winner_ranks). summary has MAE, R2 and how often the real
+    winner is ranked first or in the top 3. winner_ranks has one row per year.
+    """
+    summary_rows, rank_tables = [], []
+    for label, feats in feature_sets.items():
+        scores, _ = evaluate_leave_one_year_out(frame, features=feats, target=TARGET)
+        hits = winner_hits(frame, model_name, features=feats)
+        rates = hit_rates(hits, "predicted_rank")
+        summary_rows.append({
+            "features": label,
+            "MAE": scores.loc[model_name, "mae"],
+            "R2": scores.loc[model_name, "r2"],
+            "winner_first": rates["first"],
+            "winner_top3": rates["top3"],
+            "years": rates["years"],
+        })
+        rank_tables.append(hits.set_index(["year", "winner"])["predicted_rank"].rename(label))
+    summary = pd.DataFrame(summary_rows).set_index("features")
+    winner_ranks = pd.concat(rank_tables, axis=1).reset_index()
+    return summary, winner_ranks
