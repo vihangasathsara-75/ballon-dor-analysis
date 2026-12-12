@@ -11,7 +11,8 @@ parses the first ranking table (the men's Ballon d'Or), and writes
 The 2020 award was not given (COVID-19 pandemic) and is therefore omitted.
 
 Example:
-    python src/collect_voting_data.py
+    python src/collect_voting_data.py              # main 2016-2024 file
+    python src/collect_voting_data.py --extended   # extra years for the robustness check
 """
 
 from __future__ import annotations
@@ -27,6 +28,13 @@ import requests
 from bs4 import BeautifulSoup, Tag
 
 YEARS = [2016, 2017, 2018, 2019, 2021, 2022, 2023, 2024]
+
+# Extra years for the robustness check (notebook section 12). The main analysis
+# above keeps using YEARS only, so its results do not change.
+EXTRA_POINTS_YEARS = [2008, 2009, 2025, 2026]  # France Football points tables
+FIFA_YEARS = [2010, 2011, 2012, 2013, 2014, 2015]  # FIFA Ballon d'Or, vote percentages
+POINTS_SYSTEM = "France Football (points)"
+FIFA_SYSTEM = "FIFA Ballon d'Or (% of votes)"
 USER_AGENT = (
     "ballon-dor-analysis/0.1 "
     "(https://github.com/vihangasathsara-75/ballon-dor-analysis; "
@@ -35,6 +43,7 @@ USER_AGENT = (
 REQUEST_PAUSE_SECONDS = 1.0
 REPO_ROOT = Path(__file__).resolve().parents[1]
 OUTPUT_PATH = REPO_ROOT / "data" / "raw" / "ballon_dor_voting.csv"
+EXTENDED_OUTPUT_PATH = REPO_ROOT / "data" / "raw" / "ballon_dor_voting_extended.csv"
 
 
 def wikipedia_url(year: int) -> str:
@@ -241,7 +250,102 @@ def collect(years: list[int] = YEARS) -> pd.DataFrame:
     return data[column_order]
 
 
+def parse_fifa_ranking(html: str, year: int) -> list[dict]:
+    """Parse the 2010-2015 FIFA Ballon d'Or men's tables.
+
+    In those years Wikipedia splits the men's ranking into a podium table
+    (ranks 1-3) and a second table (ranks 4-23), and gives a vote percentage
+    instead of points (2013 also gives a vote count). The first two tables that
+    have both a "Player" and a "Percent" column are the men's ones; the women's
+    tables come later on the page.
+    """
+    tables = pd.read_html(StringIO(html))
+    men_tables = []
+    for table in tables:
+        columns = [str(col) for col in table.columns]
+        if any("Player" in c for c in columns) and any("Percent" in c for c in columns):
+            men_tables.append(table)
+        if len(men_tables) == 2:
+            break
+    if len(men_tables) < 2:
+        raise RuntimeError(f"Could not find the two men's ranking tables for {year}")
+
+    records: list[dict] = []
+    for table in men_tables:
+        columns = [str(col) for col in table.columns]
+        col = {name: next((c for c in columns if name in c), None)
+               for name in ("Rank", "Player", "National team", "Nationality", "Club", "Percent", "Votes")}
+        for _, row in table.iterrows():
+            player = clean_text(str(row[col["Player"]])) if pd.notna(row[col["Player"]]) else ""
+            if not player:
+                continue  # the podium table has an empty first row
+            rank_digits = re.sub(r"[^\d]", "", str(row[col["Rank"]]))
+            percent_text = re.sub(r"[^\d.]", "", str(row[col["Percent"]]))
+            nationality_col = col["National team"] or col["Nationality"]
+            votes = None
+            if col["Votes"] and pd.notna(row[col["Votes"]]):
+                votes_digits = re.sub(r"[^\d]", "", str(row[col["Votes"]]))
+                votes = int(votes_digits) if votes_digits else None
+            records.append({
+                "year": year,
+                "rank": int(rank_digits) if rank_digits else None,
+                "player": player,
+                "nationality": clean_text(str(row[nationality_col])) if nationality_col else None,
+                "club": clean_text(str(row[col["Club"]])) if col["Club"] else None,
+                "points": None,
+                "vote_share_pct": float(percent_text) if percent_text else None,
+                "votes": votes,
+                "position": None,
+                "voting_system": FIFA_SYSTEM,
+                "source_url": wikipedia_url(year),
+                "source": "Wikipedia (structured copy of FIFA Ballon d'Or results)",
+            })
+    if len(records) < 20:
+        raise RuntimeError(f"Expected about 23 ranked players for {year}, found {len(records)}")
+    return records
+
+
+def collect_extended(
+    points_years: list[int] = EXTRA_POINTS_YEARS,
+    fifa_years: list[int] = FIFA_YEARS,
+) -> pd.DataFrame:
+    """Collect the extra years in one table with a ``voting_system`` column.
+
+    Points years reuse ``parse_mens_ranking``. FIFA years have no points, so
+    ``points`` is empty and ``vote_share_pct`` holds the published percentage.
+    """
+    session = requests.Session()
+    session.headers.update({"User-Agent": USER_AGENT})
+    rows: list[dict] = []
+    all_years = sorted([(y, "points") for y in points_years] + [(y, "fifa") for y in fifa_years])
+    for index, (year, kind) in enumerate(all_years):
+        print(f"Fetching {year} ({kind})…", flush=True)
+        response = session.get(wikipedia_url(year), timeout=30)
+        response.raise_for_status()
+        if kind == "points":
+            for record in parse_mens_ranking(response.text, year):
+                record["vote_share_pct"] = None
+                record["votes"] = None
+                record["voting_system"] = POINTS_SYSTEM
+                rows.append(record)
+        else:
+            rows.extend(parse_fifa_ranking(response.text, year))
+        if index < len(all_years) - 1:
+            time.sleep(REQUEST_PAUSE_SECONDS)
+    data = pd.DataFrame(rows)
+    data["rank"] = data.groupby("year")["rank"].ffill().astype(int)
+    columns = ["year", "rank", "player", "nationality", "club", "points", "vote_share_pct",
+               "votes", "position", "voting_system", "source_url", "source"]
+    return data[columns].sort_values(["year", "rank"]).reset_index(drop=True)
+
+
 def main() -> int:
+    if "--extended" in sys.argv:
+        extended = collect_extended()
+        extended.to_csv(EXTENDED_OUTPUT_PATH, index=False)
+        print(f"Wrote {len(extended)} rows to {EXTENDED_OUTPUT_PATH.relative_to(REPO_ROOT)}")
+        print(extended.groupby("year").size().to_string())
+        return 0
     data = collect()
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     data.to_csv(OUTPUT_PATH, index=False)

@@ -13,7 +13,19 @@ The 2020 Ballon d'Or was **not awarded** because of the COVID-19 pandemic, so th
 ## Files in `data/raw`
 
 - `ballon_dor_voting.csv` — men's Ballon d'Or nominees for 2016–2019 and 2021–2024 (30 players per year). Columns include `year`, `rank`, `player`, `nationality`, `club`, `points`, `position` (when the Wikipedia table provides it), `source_url`, and `source`. Rebuild it with `python src/collect_voting_data.py`.
+- `ballon_dor_voting_extended.csv` — extra award years used only for the robustness check (notebook section 12): 2008, 2009, 2025 and 2026 (France Football points, 30 players each) and 2010–2015 (FIFA Ballon d'Or, top 23 listed). Build it with `python src/collect_voting_data.py --extended`. The main 2016–2024 file above is not touched.
 - `podium_reference.csv` — top-three point totals that were actually read from official France Football or Ballon d'Or pages, plus a `status` of `verified` or `unverified`. If an official page could not be reached or did not publish points, the reference value is left blank. No official figure is invented.
+
+## Extended years (2008–2015, 2025, 2026)
+
+The extended file has a `voting_system` column because the vote is not the same in every year:
+
+- **France Football (points)** — 2008, 2009, 2025, 2026. Same format as 2016–2024: a points total, `points` filled in.
+- **FIFA Ballon d'Or (% of votes)** — 2010–2015, when the award was merged with the FIFA World Player of the Year. Only the share of the vote is published (`vote_share_pct`), and only for the top 23. `points` is empty. 2013 also has a raw `votes` count. The voters were national team captains, coaches and selected journalists, so the electorate is different from the other years.
+
+Percentages and points can't be compared directly, so the robustness check only compares players **within the same year** (a within-year z-score of whichever score the year has). 2008 and 2009 come from the same Wikipedia table layout as the main years. The 2010–2015 pages split the ranking into a podium table and a table for ranks 4–23, which is why `parse_fifa_ranking` exists.
+
+As with the main file, Wikipedia is only a structured copy. These extra years have **not** been checked against France Football or FIFA pages.
 
 ## Validation
 
