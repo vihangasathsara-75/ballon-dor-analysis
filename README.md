@@ -101,6 +101,8 @@ Attacking volume is the clearest signal: `shots_per_90` and `goal_contributions`
 
 Season stats alone therefore explain only a small share of the vote. Typical misses are midfielders and defenders who finish at the top, and high-scoring forwards the models overrate. The sample is small (eight years), the award is a journalists' vote, and trophies and international tournaments are not in the table. Treat these scores as rough. The notebook contains the full interpretation and limitations, and section 11 summarises the conclusions.
 
+**A limitation we found in the 2008–2026 check.** League-only stats cannot see team trophies. In the league-only ridge ranking, Messi is 2nd in 2011 and 2015, behind Ronaldo, because Ronaldo had more league goals and shots on target: in 2010-11 Messi had 31 goals and 19 assists and Ronaldo 40 goals and 9 assists; in 2014-15 Messi had 43 goals and 18 assists and Ronaldo 48 goals and 16 assists. Both Messi wins came with Barcelona winning the Champions League (Messi was top scorer), and 2014-15 was the treble. When trophies are added (see the end of the robustness check section below), Messi moves to 1st in both years.
+
 ## Robustness check over 2008–2026
 
 The results above only cover 2016–2024. To see whether they depend on those years, notebook section 12 repeats the leave-one-year-out comparison on 18 award years (2008–2026, no 2020; 246 outfield player-seasons) using **league-only** FBref numbers, which are defined the same way in every year: goals, assists, goal contributions, shots on target per 90 and minutes. Shots and win rate are left out because they are not available for every year. The main 2016–2024 model above is unchanged.
@@ -116,6 +118,16 @@ The results above only cover 2016–2024. To see whether they depend on those ye
 - Midfielders get slightly more of the vote than their numbers predict (+0.09 on the z-score scale, standard error 0.09), but that is within noise, so the "midfielders are under-rewarded" idea is only weakly supported.
 
 The extra years, how the league table is built, the voting-system differences and every gap are described in [`data/README.md`](data/README.md). To rebuild: `python src/collect_voting_data.py --extended`, then `python src/build_league_stats.py` (the optional 2008–2009 league seasons need `pip install soccerdata` and `python src/fetch_fbref_2008_2009.py`). The project is tested on Python 3.13.5 (see `.python-version`).
+
+**Trophies.** The robustness check was repeated with team trophies added (`data/raw/trophies.csv`). The tier weights of `trophy_score` (World Cup 5, treble 5, Champions League 3, Euros / Copa América / AFCON 3, league title 2, minor trophies 1) are our own choice. Ridge, leave-one-year-out over 18 award years:
+
+| Features | MAE | R² | Winner ranked 1st | Winner in top 3 |
+| --- | --- | --- | --- | --- |
+| League only | 0.702 | 0.161 | 8 of 18 | 13 of 18 |
+| League + trophy_score | 0.638 | 0.290 | 11 of 18 | 16 of 18 |
+| League + separate trophy flags | 0.625 | 0.361 | 10 of 18 | 15 of 18 |
+
+Trophies help: Messi moves from 2nd to 1st in 2011 and 2015, and Rodri (2024) from 11th to 4th. Modrić (2018) stays low (13th with `trophy_score`, 7th with separate flags), so trophies do not explain his win by themselves. The fit is still modest, and the notebook subsection in section 12 has the per-year table.
 
 ## Next steps
 
