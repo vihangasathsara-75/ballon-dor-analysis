@@ -143,3 +143,31 @@ Choices I made that are worth knowing:
 - Suárez (2011) is recorded with Liverpool only, so Ajax's 2010-11 Dutch title is not counted for him.
 
 Every row could be checked, so there are no NaN values in this file. Players with no league stats are not in it, because they are not used in section 12 either.
+
+## Creative stats for 2016–2026
+
+`external/creative_stats_2016_2026.csv` (gitignored, rebuilt with `python src/build_creative_stats.py`) has the FBref league passing numbers for the top 15 of each award year from 2016. It is used in the creative-stats subsection of notebook section 12. The 2008–2015 years are not part of it.
+
+**Source.** The `big5_player_passing.rds` file of the worldfootballR_data release `fb_big5_advanced_season_stats` (FBref, Big-5 leagues, season-end year 2018 onwards). Players are matched on the FBref player id, a mid-season move is summed over the clubs, and the same season mapping is used as in the league table (award year Y = season (Y-1)–Y).
+
+Columns: `key_passes` (KP), `xag`, `prog_passes`, `passes_final_third` (Final_Third) and `passes_penalty_area` (PPA). The per-90 versions are made in `src/robustness.py` from the league minutes and are missing under 450 minutes, like the other per-90 rates.
+
+- `xag` is `xA` for 2017-18 to 2021-22 and `xAG` from 2022-23 (FBref renamed it). `prog_passes` is `Prog` up to 2021-22 and `PrgP` from 2022-23. The names changed together with the data provider, and in 2022-23 the two xA versions are not identical (correlation 0.95, `xA` is a bit higher on average), so the notebook also checks a model with only key passes, final-third passes and penalty-area passes, which kept the same name and meaning throughout.
+- **Shot-creating actions are not used.** The release only has a team-level `gca` table, and the compiled extract used for the main model has SCA only for all competitions and only up to 2024, so mixing it in would change the scope.
+- Players outside the Big-5 leagues (for example Ajax in 2018-19 and Sporting in 2024-25) stay `NaN`, with `coverage = "not_in_big5_files"`. Nothing is estimated.
+
+**Coverage and the 60% rule.** For each award year the notebook computes the share of top-15 outfield players with creative stats. A year under 60% is flagged and left out of the evaluation of the creative model (it is still listed in the coverage table):
+
+| Year | Share with creative stats | Flagged |
+| --- | --- | --- |
+| 2016, 2017 | 0% (no FBref advanced data before 2017-18) | yes |
+| 2018 | 14 of 14 | no |
+| 2019 | 12 of 14 (86%; De Jong and De Ligt were at Ajax) | no |
+| 2021 | 14 of 14 | no |
+| 2022 | 13 of 14 | no |
+| 2023 | 13 of 13 | no |
+| 2024 | 15 of 15 | no |
+| 2025 | 13 of 14 (Gyökeres at Sporting) | no |
+| 2026 | 0% (the release's 2025-26 season is only a few matches long; the Kaggle 2025-26 file has no passing columns) | yes |
+
+Goalkeepers are excluded from these shares, as in the rest of section 12. The 60% limit is our own choice. Both models in the comparison use exactly the same rows (players with creative stats in the unflagged years).

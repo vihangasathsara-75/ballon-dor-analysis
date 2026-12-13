@@ -22,6 +22,7 @@ from .modeling import evaluate_leave_one_year_out, make_models, out_of_fold_pred
 REPO_ROOT = Path(__file__).resolve().parents[1]
 LEAGUE_STATS_PATH = REPO_ROOT / "data" / "external" / "league_stats_2008_2026.csv"
 TROPHIES_PATH = REPO_ROOT / "data" / "raw" / "trophies.csv"
+CREATIVE_PATH = REPO_ROOT / "data" / "external" / "creative_stats_2016_2026.csv"
 
 # Shots are left out on purpose: FBref only has them from 2015-16.
 ROBUST_FEATURES = [
@@ -51,6 +52,13 @@ TROPHY_FLAGS = [
     "treble",
 ]
 TROPHY_SCORE = ["trophy_score"]
+
+# Creative (passing) stats from data/external/creative_stats_2016_2026.csv.
+CREATIVE_TOTALS = ["key_passes", "xag", "prog_passes", "passes_final_third", "passes_penalty_area"]
+CREATIVE_RATES = [f"{c}_per_90" for c in CREATIVE_TOTALS]
+CREATIVE_FEATURES = CREATIVE_TOTALS + CREATIVE_RATES
+MIN_COVERAGE = 0.6
+MIN_MINUTES = 450  # same cut-off as src/features.py for per-90 rates
 
 
 def load_league_table(path: Path = LEAGUE_STATS_PATH) -> pd.DataFrame:
@@ -192,3 +200,67 @@ def compare_feature_sets(
     summary = pd.DataFrame(summary_rows).set_index("features")
     winner_ranks = pd.concat(rank_tables, axis=1).reset_index()
     return summary, winner_ranks
+
+
+def add_creative_stats(frame: pd.DataFrame, path: Path = CREATIVE_PATH) -> pd.DataFrame:
+    """Join the passing totals by year and player and add per-90 versions.
+
+    The per-90 rate is missing when the player has under 450 league minutes,
+    like the other per-90 columns.
+    """
+    creative = pd.read_csv(path)[["year", "player"] + CREATIVE_TOTALS]
+    out = frame.merge(creative, on=["year", "player"], how="left")
+    nineties = out["minutes"] / 90
+    for col in CREATIVE_TOTALS:
+        out[f"{col}_per_90"] = (out[col] / nineties).where(out["minutes"] >= MIN_MINUTES)
+    return out
+
+
+def creative_coverage(table: pd.DataFrame, creative: pd.DataFrame, min_share: float = MIN_COVERAGE) -> pd.DataFrame:
+    """Share of each year's top-15 outfield players that have creative stats.
+
+    ``table`` is the full league table (so players outside the Big-5 count as
+    missing), ``creative`` is the creative stats file. Years under ``min_share``
+    are flagged and left out of the creative model's evaluation.
+    """
+    outfield = table[(table["position"] != "Goalkeeper") & (table["year"] >= 2016)]
+    have = outfield.merge(creative[["year", "player"] + CREATIVE_TOTALS], on=["year", "player"], how="left")
+    have["has_creative"] = have[CREATIVE_TOTALS].notna().all(axis=1)
+    out = have.groupby("year").agg(outfield_players=("player", "size"), with_creative=("has_creative", "sum"))
+    out["share"] = out["with_creative"] / out["outfield_players"]
+    out["flagged"] = out["share"] < min_share
+    return out
+
+
+def per_year_picks(frame: pd.DataFrame, feature_sets: dict[str, list[str]], model_name: str = "Ridge regression") -> pd.DataFrame:
+    """Per year: real winner, each model's #1 pick, that pick's real vote rank and the winner's model rank.
+
+    The real vote rank comes from the ``rank`` column (1 = winner).
+    """
+    parts = []
+    for label, feats in feature_sets.items():
+        oof = out_of_fold_predictions(frame, model_name=model_name, features=feats, target=TARGET)
+        rows = []
+        for year, group in oof.groupby("year"):
+            pick = group[group["predicted_rank"] == 1].iloc[0]
+            winner = group[group["rank"] == 1]
+            rows.append({
+                "year": year,
+                "real_winner": winner["player"].iloc[0] if len(winner) else None,
+                f"{label}: pick": pick["player"],
+                f"{label}: pick real rank": int(pick["rank"]),
+                f"{label}: winner rank": int(winner["predicted_rank"].iloc[0]) if len(winner) else None,
+            })
+        parts.append(pd.DataFrame(rows).set_index(["year", "real_winner"]))
+    return pd.concat(parts, axis=1).reset_index()
+
+
+def player_ranks(frame: pd.DataFrame, feature_sets: dict[str, list[str]], players: list[tuple[str, int]], model_name: str = "Ridge regression") -> pd.DataFrame:
+    """Real vote rank and each model's rank for chosen (player, year) pairs."""
+    table = None
+    for label, feats in feature_sets.items():
+        oof = out_of_fold_predictions(frame, model_name=model_name, features=feats, target=TARGET)
+        oof = oof.set_index(["player", "year"])
+        col = oof["predicted_rank"].rename(f"{label}: rank")
+        table = oof[["rank"]].rename(columns={"rank": "real rank"}).join(col) if table is None else table.join(col)
+    return table.reindex(players).reset_index()
