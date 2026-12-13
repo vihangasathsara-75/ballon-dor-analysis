@@ -129,6 +129,15 @@ The extra years, how the league table is built, the voting-system differences an
 
 Trophies help: Messi moves from 2nd to 1st in 2011 and 2015, and Rodri (2024) from 11th to 4th. Modrić (2018) stays low (13th with `trophy_score`, 7th with separate flags), so trophies do not explain his win by themselves. The fit is still modest, and the notebook subsection in section 12 has the per-year table.
 
+**Creative stats for 2016–2026.** The models above reward finishing and shots, so playmakers such as Modrić, De Bruyne and Rodri are under-rated (in 2009 the league-only model even picked Henry and Eto'o over Messi). I left 2008–2015 as the older-era result and added FBref league passing stats (key passes, expected assists, progressive passes, passes into the final third and the penalty area, plus per-90 versions) for 2016–2026. FBref has no advanced data before 2017-18 and the bulk files only have a few matches of 2025-26, so 2016, 2017 and 2026 have 0% coverage and fall under the 60% rule; they are listed in the coverage table in the notebook and left out of the evaluation. Shot-creating actions are not in the bulk files, so they are missing. Over the 7 remaining years (94 player-seasons, ridge, leave-one-year-out):
+
+| Features | MAE | R² | Winner ranked 1st | Winner in top 3 |
+| --- | --- | --- | --- | --- |
+| League + trophy_score | 0.690 | 0.183 | 4 of 7 | 6 of 7 |
+| League + trophy_score + creative | 0.650 | 0.253 | 5 of 7 | 6 of 7 |
+
+Rodri (2024) goes from 2nd to 1st, Modrić (2018) from 13th to 9th and De Bruyne gains 2 to 4 places in four of his five seasons. Across all midfielders the creative stats gain 1.5 places on average, while forwards lose 0.6. The random forest does not improve (R² 0.179 to 0.094), and 2025 gets worse (Vitinha becomes the pick ahead of Dembélé), so with seven years this is only a small supporting result. The notebook has the per-year table.
+
 ## Next steps
 
 Useful follow-ups are to add trophy and major-tournament indicators, try a smaller feature set that drops redundant totals and rates, and sit a top-3 or winner classifier alongside the z-score regression. If a reliable shortlist or full voting-share file becomes available, the analysis should move beyond the top 15.
