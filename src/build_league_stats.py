@@ -160,7 +160,14 @@ def lookup_by_name(
     """
     rows = frame[frame["key"] == fold_key(NAME_ALIASES.get(player, player))]
     if born_year is not None and pd.notna(born_year) and rows["born"].notna().any():
-        rows = rows[(rows["born"] - born_year).abs() <= 1]
+        # +/-1 year, because sources sometimes disagree on the birth year by one.
+        # If that still leaves two different birth years, they are different players
+        # (e.g. Kaká of Milan, born 1982, and the Hertha BSC defender Kaká, born 1981),
+        # so keep only the exact birth year.
+        near = rows[(rows["born"] - born_year).abs() <= 1]
+        if near["born"].nunique() > 1:
+            near = near[near["born"] == born_year]
+        rows = near
     if len(rows) > 1 and club:
         club_key = fold_key(str(club).split(" / ")[-1])
         narrowed = rows[rows["squad_key"] == club_key]
