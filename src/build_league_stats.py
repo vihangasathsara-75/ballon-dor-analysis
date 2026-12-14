@@ -229,7 +229,7 @@ def build() -> pd.DataFrame:
             "year": row.year, "rank": row.rank, "player": row.player,
             "club": row.club, "voting_system": row.voting_system,
             "points": row.points, "vote_share_pct": row.vote_share_pct,
-            "voting_position": row.position, "fbref_id": row.fbref_id,
+            "player_position": row.position, "fbref_id": row.fbref_id,
             "coverage": coverage,
         }
         if stats is not None:
@@ -237,7 +237,7 @@ def build() -> pd.DataFrame:
         records.append(record)
 
     table = pd.DataFrame(records)
-    table["position"] = table["fbref_position"].fillna(table["voting_position"])
+    table["position"] = table["fbref_position"].fillna(table["player_position"])
     table["position"] = table["position"].fillna("Unknown")
     return table
 
